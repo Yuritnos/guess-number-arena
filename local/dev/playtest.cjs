@@ -1,0 +1,102 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base='http://127.0.0.1:17942/';
+(async()=>{
+ const errors=[];
+ const browser=await chromium.launch({headless:true});
+ try{
+ const ctx=await browser.newContext({viewport:{width:1280,height:800}});
+ const p=await ctx.newPage();
+ const group='星轨'+Date.now().toString().slice(-7);
+ p.setDefaultTimeout(11000);
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('console',m=>{if(m.type()==='error')console.log('error',m.text().slice(0,100))});
+ await p.goto(base,{waitUntil:'networkidle'});
+ async function api(path){return p.evaluate(async name=>await (await fetch('/api/'+name,{headers:{'X-Game-Request':'1'}})).json(),path)}
+ const board=await api('board');assert.equal(board.filter(x=>x.kind==='ai').length,8);
+ const first=await api('state');assert(!('secret' in first.game));assert.equal(first.game.score,10);
+ await p.click('#guide');await p.click('#understood');
+ await p.locator('#preview .preview-row').first().click();
+ await p.screenshot({path:'dev/detail.jpg'});
+ await p.click('#borrow');
+ assert.equal(await p.inputValue('#digits'),'000344568');
+ await p.click('#clear');
+ await p.keyboard.type('0732');assert.equal(await p.inputValue('#digits'),'0732');
+ await p.click('.mode[data-hint="G"]');
+ await p.locator('#split').selectOption('1');
+ assert.equal(await p.locator('#split').inputValue(),'1');
+ await p.click('#ask');await p.waitForFunction(()=>document.querySelector('#point').textContent==='9');
+ await p.locator('[data-fill="0"]').click();
+ await p.click('.mode[data-hint="Y"]');
+ assert.equal(await p.innerText('#fee'),'−2 分');
+ await p.click('#ask');await p.waitForFunction(()=>document.querySelector('#point').textContent==='7');
+ await p.reload({waitUntil:'networkidle'});
+ assert.equal(await p.innerText('#point'),'7');
+ await p.click('.mode[data-hint="L"]');
+ for(const num of '013233')await p.click('#keys button[data-key="'+num+'"]');
+ await p.click('#ask');await p.waitForFunction(()=>document.querySelector('#point').textContent==='6');
+ await p.keyboard.type('023456789');
+ await p.click('.mode[data-hint="R"]');
+ await p.click('#ask');await p.waitForFunction(()=>document.querySelector('#point').textContent==='5');
+ await p.keyboard.type('148137');
+ await p.click('.mode[data-hint="G"]');
+ await p.setViewportSize({width:375,height:812});
+ await p.waitForTimeout(2850);
+ await p.screenshot({path:'dev/phoneRound.jpg',quality:92,fullPage:true});
+ await p.setViewportSize({width:1270,height:830});
+ await p.screenshot({path:'dev/round.jpg',quality:92,fullPage:true});
+ await p.click('#clear');await p.click('#solve');
+ assert.equal(await p.innerText('#yes'),'提交空序列');
+ await p.click('#yes');await p.waitForSelector('#again');
+ let ended=await api('state');
+ assert.equal(ended.stats.played,1);
+ assert.equal(ended.game.result.submission,'');
+ await p.click('#again');await p.waitForFunction(()=>document.querySelector('#point').textContent==='10');
+ await p.click('#restart');await p.click('#yes');await p.waitForFunction(()=>document.querySelector('#round').textContent.includes('3'));
+ await p.click('#myStats');await p.click('#close');
+ console.log('manual OK');
+ await p.click('nav a[data-view="submit"]');
+ await p.click('#loadExample');await p.waitForSelector('#editor');await p.click('#sample');
+ await p.waitForSelector('#jobs .job.done',{timeout:30000});
+ await p.click('#jobs [data-report]');assert((await p.textContent('#dialogBody')).includes('1,000'));await p.click('#close');
+ await p.click('[data-mode="upload"]');await p.setInputFiles('#file','web/example.py');
+ await p.waitForSelector('.loaded');
+ await p.fill('#name',group);
+ await p.click('#full');await p.click('#yes');
+ await p.waitForSelector('#jobs>.job.done:first-child:has-text("全量")',{timeout:30000});
+ const result=(await api('jobs'))[0];
+ assert.equal(result.result.cases,986410);assert.equal(result.result.weighted_points,3326410);
+ await p.click('nav a[data-view="rank"]');
+ await p.locator('.rankline.mine').first().waitFor();await p.click('.rankline.mine');
+ assert((await p.innerText('#dialogBody')).includes('3,326,410'));
+ await p.screenshot({path:'dev/botboard.jpg',quality:90});
+ await p.click('#close');
+ await p.click('[data-filter="player"]');
+ assert(await p.locator('.rankline.mine').count()>0);
+ assert.equal(await p.locator('#ranking [data-id="astra"]').count(),0);
+ const ctx2=await browser.newContext();
+ const other=await ctx2.newPage();await other.goto(base+'#rank',{waitUntil:'networkidle'});
+ assert((await other.innerText('#ranking')).includes(group));assert.equal(await other.locator('#ranking .mine').count(),0);
+ assert.equal(await other.innerText('#point'),'10');
+ await ctx2.close();
+ console.log('shared board + submit OK', result.result.elapsed,group);
+ await p.click('nav a[data-view="submit"]');
+ await p.click('[data-mode="paste"]');
+ await p.fill('#editor','def decide(history):\n    while True: pass');
+ await p.click('#sample');await p.waitForSelector('.job.running');
+ await p.click('.job.running button');await p.waitForSelector('.job.cancelled');
+ await p.fill('#editor','def decide(history):return "G 12"');
+ await p.click('#sample');await p.waitForSelector('.job.error');
+ assert((await p.innerText('.job.error')).includes('切点'));
+ for(let w of [320,360,390,430,585,620,770,850,965,1024,1110,1366,1920]){
+  await p.setViewportSize({width:w,height:812});
+  for(let v of ['play','rank','submit']){
+   await p.goto(base+'#'+v);await p.waitForSelector('#'+v+':visible');
+   const over=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert.equal(over,0,'overflow '+w+' '+v);
+  }
+ }
+ assert.deepEqual(errors,[]);
+ console.log('cancel + error + 39 viewport checks OK');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
