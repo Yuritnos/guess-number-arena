@@ -84,5 +84,5 @@ Windows 也可将 `python` 换成 `py -3`。直接使用 Windows 便携包时，
 ## 文件核验与署名
 
 - [比赛文件 SHA-256 清单](contest/SHA256SUMS)和[核验脚本](verify.py)可用于检查归档。运行 `python verify.py` 无需执行选手程序。公开副本移除了部分报告中的本机绝对路径和 Word 作者信息。早期复评的原始指纹另存为 `manifest-original.json`。
-- [美术与软件依赖说明](local/CREDITS.md)列出角色来源及许可。涉及 DeepSeek 形象的改编沿用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。参赛作品、插画和第三方组件的权利归各自权利人所有。
+- 所有AI形象均由ZipZipPipe设计。
 - 公开仓库不含后台数据库、访问凭据或网页玩家的私人程序。
