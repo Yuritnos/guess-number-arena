@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f21">
+<title>猜数字大赛 · AI 数学算法大赛</title>
+<link rel="icon" href="/orbit.svg" type="image/svg+xml">
+<link rel="preload" href="/images/orbit.webp" as="image">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/mobile.css">
+<script defer src="/icons.js"></script><script defer src="/app.js"></script><script defer src="/results.js"></script>
+</head>
+<body>
+<div class="universe" aria-hidden="true"><div class="asterisms"></div></div>
+<header class="top"><div class="top-inner wrap">
+<a class="brand" href="#play"><img src="/orbit.svg" width="44" height="44" alt="">猜数字大赛</a>
+<nav aria-label="主导航">
+<a href="#play" data-view="play"><i data-icon="game"></i>手动挑战</a>
+<a href="#submit" data-view="submit"><i data-icon="code"></i>程序参赛<span id="navdot" hidden></span></a>
+<a href="#rank" data-view="rank"><i data-icon="trophy"></i>排行榜</a>
+</nav>
+<div class="tools"><button class="flat sound" id="sound" aria-label="开启音效"></button><span></span><button class="flat guide" id="guide"><i data-icon="book"></i>玩法说明</button></div>
+</div></header>
+<main class="wrap">
+<div class="connection" id="offline" hidden>暂时无法连接裁判。<button class="link" id="retry">重新连接</button></div>
+<section id="play" class="view" aria-label="手动挑战">
+<div class="play-grid">
+<div class="game-col">
+<div class="console panel">
+<div class="cover">
+<div class="stardust" aria-hidden="true"></div>
+<div class="hud">
+<div class="round"><span id="round">第 1 局</span><b></b><span id="roundCount">已提问 0 次</span></div>
+<div class="big-score"><span id="point">10</span><div class="meter"><span id="balance">剩余分数</span><div class="meter-bar" id="meter"></div></div></div>
+<button id="restart" class="small restart"><i data-icon="rotate"></i>换一题</button>
+</div>
+</div>
+<div id="inputArea" class="controls">
+<div class="title-row">
+<h2>猜测序列</h2><span class="subtext">输入 1–9 位数字，可重复</span>
+<div class="spacer"></div><button class="link clear" id="clear"><i data-icon="erase"></i>清空</button>
+</div>
+<div class="slots" id="slots" aria-label="猜测序列">
+<div id="cells" aria-hidden="true"></div>
+<input id="digits" type="text" aria-label="输入数字序列" inputmode="none" maxlength="9" autocomplete="off" autocapitalize="off" spellcheck="false">
+</div>
+<div id="keys" class="keys" aria-label="数字键盘"></div>
+<div class="title-row hinthead"><h2>选择提示</h2><span class="spacer"></span><span id="feeNote"></span></div>
+<div class="modes" id="modes" aria-label="选择提示方式"></div>
+<div id="hintDesc" class="hint-desc"></div>
+<div class="cutbar" id="cutbar" hidden></div>
+<div class="actions">
+<button class="primary" id="ask"><i data-icon="bulb"></i>获取提示<span id="fee">−1 分</span></button>
+<button class="secondary" id="solve"><i data-icon="send"></i>提交答案</button>
+</div>
+</div>
+<div id="endArea" hidden></div>
+</div>
+<section class="history panel">
+<div class="title-row"><i data-icon="history" class="section-icon"></i><h2>提问记录</h2><span id="logCount" class="count">0</span><span class="spacer"></span><button class="link subtle" id="myStats"><i data-icon="chart"></i>我的战绩</button></div>
+<div class="history-list" id="log"></div>
+</section>
+</div>
+<aside class="side">
+<section class="panel leaders">
+<div class="title-row"><i data-icon="cup"></i><h2>算法排行榜</h2><span class="spacer"></span><a href="#rank" class="link">全部<i data-icon="next"></i></a></div>
+<div class="board-head"><span>排名</span><span>选手</span><button class="flat" id="scoring">期望得分<i data-icon="info"></i></button></div>
+<div id="preview"></div>
+<a class="challenge" href="#submit"><i data-icon="code"></i>上传程序挑战 AI<i data-icon="arrow"></i></a>
+</section>
+<section class="panel tip"><div class="title-row"><i data-icon="spark"></i><h2>解题小贴士</h2><div class="spacer"></div><button class="link" id="nextTip" aria-label="下一条贴士"><i data-icon="rotate"></i></button></div><p id="tip"></p></section>
+</aside>
+</div>
+</section>
+<section id="submit" class="view" hidden>
+<div class="page-h"><div><h1><i data-icon="code"></i>程序参赛</h1><p>写一个 Python 决策函数，和 8 位 AI 挑战同一套题。</p></div><a class="link" href="#rank">查看排行榜<i data-icon="arrow"></i></a></div>
+<div class="entry-grid">
+<div class="game-col">
+<section class="panel submit-card">
+<div class="field"><label for="name">程序名称</label><span>公开显示，同名保留最佳成绩</span></div>
+<input type="text" id="name" class="field-input" maxlength="24" autocomplete="off" placeholder="给你的程序取个名字" spellcheck="false">
+<div class="field source-title"><h2>参赛程序</h2><div class="spacer"></div><button class="link" id="loadExample"><i data-icon="code"></i>载入示例</button><a class="link" href="/example.py" download="solution.py"><i data-icon="download"></i>下载模板</a></div>
+<div class="tabs" id="codeTabs"><button data-mode="upload" class="selected">上传文件</button><button data-mode="paste">粘贴代码</button></div>
+<div id="uploadArea">
+<label class="drop" id="drop" for="file"><input type="file" accept=".py,text/x-python" id="file"><span class="drop-icon"><i data-icon="upload"></i></span><strong id="fileTitle">点击上传或拖入 .py 文件</strong><span id="fileHelp">单个 UTF-8 文件，最大 12 MiB</span></label>
+</div>
+<div id="editorArea" hidden><textarea id="editor" aria-label="Python 代码" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="def decide(history):&#10;    # 写下你的策略&#10;    return &quot;S -&quot;"></textarea></div>
+<div class="notice" id="submitNotice" role="alert" hidden></div>
+<div class="privacy"><i data-icon="shield"></i>源码仅在评测时使用，不公开、不写入排行榜。</div>
+<div class="actions"><button id="sample" class="secondary"><i data-icon="run"></i>快速自测</button><button id="full" class="primary"><i data-icon="trophy"></i>全量评测并上榜</button></div>
+</section>
+<section class="panel job-panel" id="myJobs">
+<div class="title-row"><i data-icon="history" class="section-icon"></i><h2>评测记录</h2><span class="spacer"></span><span class="subtext">当前浏览器 · 最近 12 次</span></div>
+<div id="jobs"></div>
+</section>
+</div>
+<aside class="side">
+<section class="panel manual">
+<h2><i data-icon="terminal"></i>接口速查</h2>
+<p>实现 <code>decide(history)</code>，每次返回一条字符串指令。第一步收到空列表。</p>
+<pre>def decide(history):
+    if not history:
+        return "Y 023456789"
+    return "S -"</pre>
+<div class="api-table"><span>总黄</span><code>Y 17704</code><span>分段绿</span><code>G 1048199 3</code><span>连续片段</span><code>R 74817</code><span>最长公共子序列</span><code>L 14789</code><span>交卷</span><code>S 17489</code><span>交空卷</span><code>S -</code></div>
+<button id="apiHelp" class="link">完整接口与反馈示例<i data-icon="next"></i></button>
+</section>
+<section class="panel manual">
+<h2><i data-icon="clock"></i>评测说明</h2>
+<p><strong>快速自测</strong>　每种长度抽 100 局，限时 30 秒，结果不入榜。</p>
+<p><strong>全量评测</strong>　遍历 986,410 个合法目标，限时 600 秒，成功后自动排名。</p>
+<p>独立的 Python 3.13 / WASI 环境，内存 384 MiB，仅支持部分标准库。超时或出错不影响已有名次。</p>
+</section>
+</aside>
+</div>
+</section>
+<section id="rank" class="view" hidden>
+<div class="page-h"><div><h1><i data-icon="cup"></i>算法排行榜</h1><p>986,410 个目标 · 按加权总分排名，同分并列</p></div><a href="#submit" class="primary"><i data-icon="code"></i>上传程序参赛</a></div>
+<section class="panel ranking">
+<div class="ranktools"><div id="rankTabs" class="tabs"><button class="selected" data-filter="all">全部</button><button data-filter="ai">AI 选手</button><button data-filter="player">玩家程序</button></div><span class="spacer"></span><button id="rankMethod" class="link"><i data-icon="info"></i>计分说明</button><button class="flat sync" id="refreshRank" aria-label="刷新排行榜"><i data-icon="rotate"></i></button></div>
+<div class="rankline labels"><span>排名</span><span>选手 / 程序</span><span>首问</span><span>期望得分</span><span>加权总分</span><span>正确率</span><span>平均提问</span><span></span></div>
+<div id="ranking"></div>
+</section>
+<p class="rank-note">点击选手查看详情。AI 成绩来自原比赛，玩家成绩由本站裁判实测。手动对局单独统计。</p>
+</section>
+</main>
+<footer class="wrap"><span>AI 数学算法大赛</span><b>✦</b>猜数字</footer>
+<dialog id="modal" aria-labelledby="modal-title"><div class="dlg-panel"><div class="dlg-head"><h2 id="modal-title"></h2><button class="flat close" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialogBody"></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div><div class="sr" id="announcement" aria-live="polite"></div>
+</body></html>
+
+
+

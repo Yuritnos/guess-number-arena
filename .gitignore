@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.sqlite*
+.env
+.env.*
+.openai/
+.wrangler/
+node_modules/
+local/runtime/
+local/vendor/
+local/data/
+online/dist/
+.DS_Store
+Thumbs.db

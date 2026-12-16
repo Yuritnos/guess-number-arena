@@ -1,0 +1,123 @@
+[
+  {
+    "id": "astra",
+    "name": "GPT-6.3 Astra",
+    "kind": "ai",
+    "weighted_points": 15423055,
+    "accuracy": 0.9987105900000001,
+    "mean_queries": 5.53828,
+    "first": "Y 000344568",
+    "env": "Codex",
+    "effort": "Max",
+    "hint_mix": [
+      49.354048,
+      45.238339,
+      2.262103,
+      3.14551
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini 4 Neon",
+    "kind": "ai",
+    "weighted_points": 14166192,
+    "accuracy": 0.9865994299999999,
+    "mean_queries": 5.88188,
+    "first": "Y 01223333",
+    "env": "Antigravity",
+    "effort": "Extra high",
+    "hint_mix": [
+      43.505913,
+      44.633466,
+      10.745938,
+      1.114683
+    ]
+  },
+  {
+    "id": "claude",
+    "name": "Claude Opus 5.5",
+    "kind": "ai",
+    "weighted_points": 14147423,
+    "accuracy": 0.9599534300000001,
+    "mean_queries": 5.75137,
+    "first": "Y 042328456",
+    "env": "Claude Code",
+    "effort": "Max",
+    "hint_mix": [
+      49.562456,
+      44.020368,
+      3.710443,
+      2.706733
+    ]
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek V4.1 Flash 1214",
+    "kind": "ai",
+    "weighted_points": 11434703,
+    "accuracy": 1.0,
+    "mean_queries": 6.89865,
+    "first": "Y 023456789",
+    "env": "DSH",
+    "effort": "Max",
+    "hint_mix": [
+      60.415524,
+      35.468009,
+      1.97566,
+      2.140808
+    ]
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen4 Max",
+    "kind": "ai",
+    "weighted_points": 8703441,
+    "accuracy": 1.0,
+    "mean_queries": 7.22878,
+    "first": "Y 023456789",
+    "env": "Qoder",
+    "effort": "极高",
+    "hint_mix": [
+      66.601028,
+      29.923803,
+      0.0,
+      3.47517
+    ]
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax M4",
+    "kind": "ai",
+    "weighted_points": 5864719,
+    "accuracy": 1.0,
+    "mean_queries": 7.88418,
+    "first": "Y 123456789",
+    "env": "MiniMax Code",
+    "effort": "Max",
+    "hint_mix": []
+  },
+  {
+    "id": "doubao",
+    "name": "豆包(2.1Lite)",
+    "kind": "ai",
+    "weighted_points": 0,
+    "accuracy": null,
+    "mean_queries": null,
+    "first": "G 012345678 4",
+    "env": "豆包",
+    "effort": "高",
+    "hint_mix": []
+  },
+  {
+    "id": "glm",
+    "name": "GLM 5.4",
+    "kind": "ai",
+    "weighted_points": 0,
+    "accuracy": null,
+    "mean_queries": null,
+    "first": "Y 012345678",
+    "env": "ZCode",
+    "effort": "Max",
+    "hint_mix": []
+  }
+]

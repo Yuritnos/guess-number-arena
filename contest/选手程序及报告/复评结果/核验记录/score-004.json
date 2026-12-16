@@ -1,0 +1,120 @@
+{
+  "mode": "full",
+  "cases": 986410,
+  "weighted_points": 14166192,
+  "total_weight": 3628800,
+  "score": 3.9038227513227515,
+  "accuracy": 0.9865994268077601,
+  "mean_queries": 5.881882991622575,
+  "per_length": [
+    {
+      "length": 0,
+      "games": 1,
+      "correct": 1,
+      "points": 8,
+      "queries": 2,
+      "weight_per_game": 362880,
+      "mean": 8.0,
+      "accuracy": 1.0
+    },
+    {
+      "length": 1,
+      "games": 9,
+      "correct": 9,
+      "points": 64,
+      "queries": 26,
+      "weight_per_game": 40320,
+      "mean": 7.111111111111111,
+      "accuracy": 1.0
+    },
+    {
+      "length": 2,
+      "games": 72,
+      "correct": 72,
+      "points": 432,
+      "queries": 288,
+      "weight_per_game": 5040,
+      "mean": 6.0,
+      "accuracy": 1.0
+    },
+    {
+      "length": 3,
+      "games": 504,
+      "correct": 498,
+      "points": 2714,
+      "queries": 2272,
+      "weight_per_game": 720,
+      "mean": 5.384920634920635,
+      "accuracy": 0.9880952380952381
+    },
+    {
+      "length": 4,
+      "games": 3024,
+      "correct": 3006,
+      "points": 14329,
+      "queries": 15766,
+      "weight_per_game": 120,
+      "mean": 4.738425925925926,
+      "accuracy": 0.9940476190476191
+    },
+    {
+      "length": 5,
+      "games": 15120,
+      "correct": 15075,
+      "points": 57953,
+      "queries": 92220,
+      "weight_per_game": 24,
+      "mean": 3.83287037037037,
+      "accuracy": 0.9970238095238095
+    },
+    {
+      "length": 6,
+      "games": 60480,
+      "correct": 58418,
+      "points": 144739,
+      "queries": 427059,
+      "weight_per_game": 6,
+      "mean": 2.393171296296296,
+      "accuracy": 0.9659060846560846
+    },
+    {
+      "length": 7,
+      "games": 181440,
+      "correct": 172903,
+      "points": 196933,
+      "queries": 1455727,
+      "weight_per_game": 2,
+      "mean": 1.0853891093474426,
+      "accuracy": 0.9529486331569665
+    },
+    {
+      "length": 8,
+      "games": 362880,
+      "correct": 353308,
+      "points": 138490,
+      "queries": 3296124,
+      "weight_per_game": 1,
+      "mean": 0.3816413139329806,
+      "accuracy": 0.9736221340388007
+    },
+    {
+      "length": 9,
+      "games": 362880,
+      "correct": 360830,
+      "points": 40170,
+      "queries": 3607605,
+      "weight_per_game": 1,
+      "mean": 0.11069775132275132,
+      "accuracy": 0.9943507495590829
+    }
+  ],
+  "expected_score": 3.9038227513227515,
+  "status": "completed",
+  "decisions": 1322725,
+  "valid": true,
+  "player": "solution-4Neon.py",
+  "sha256": "152e37b23063d2d9859320efd91b42d65b2690717ae67a59ce384d4726a208ad",
+  "time_limit_seconds": 600,
+  "elapsed_ns": 287393230100,
+  "elapsed_seconds": 287.3932301
+}
