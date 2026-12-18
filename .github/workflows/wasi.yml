@@ -28,7 +28,7 @@ jobs:
       - uses: bytecodealliance/setup-wasi-sdk-action@77d09f3df1e8da344d8403cf8631af8977938b4c
         id: sdk
         with:
-          version: '24'
+          version: '26'
           add-to-path: 'false'
       - name: Link CPython with zlib, bzip2 and XZ
         env:
