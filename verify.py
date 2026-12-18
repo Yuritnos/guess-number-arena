@@ -56,7 +56,7 @@ def main():
         check(total == data['weighted_points'] and total / factorial(10) == data['expected_score'], name)
     print('Final scores, AI table, DeepSeek 1214 and separate experiment OK')
     portable = root / 'downloads/猜数字大赛_网页版.zip'
-    check(digest(portable) == 'bcf492990d02a312c9d1a0af32b84e35fb7f5817a22ec9064f6dd88107bce2eb', portable)
+    check(digest(portable) == '359126de7039c1cfd4007e4ce23831634e5ce9b5d78a5aee105c363b426c9702', portable)
     with ZipFile(portable) as z:
         for path in z.namelist():
             rel = path.split('/',1)[-1]

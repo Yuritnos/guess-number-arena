@@ -4,7 +4,8 @@ import {Match,parse,encode} from './engine.js';
 
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 async function load(file){
-  const r=await fetch('/runtime/'+file+'.bin');
+  // Keep browsers with a cached pre-compression interpreter on the new ABI.
+  const r=await fetch('/runtime/'+file+'.bin?rev=py31317-compression-1');
   if(!r.ok)throw Error('Python 运行环境下载失败，请检查网络后重试。');
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
@@ -40,7 +41,10 @@ export async function evaluate(source,full,update,assets){
     if(m.calls%2048===0)update(m.completed);
     pending=encoder.encode(line||'');offset=0;
   };
-  const wasi=new WASI(['/python.wasm','-B','-S','-c',guest.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))],
+  // Every decision is flushed to the verifier. End this single-use WASI process
+  // at EOF, without running user atexit hooks or the C library's stdio shutdown.
+  const program = 'from os import _exit as _finish\n'+guest+'\n_finish(0)\n';
+  const wasi=new WASI(['/python.wasm','-B','-S','-c',program.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))],
     ['PYTHONHOME=/','PYTHONHASHSEED=0','PYTHONUTF8=1'],[
       new Input(()=>{}),new ConsoleStdout(accept),
       new ConsoleStdout(b=>{if(errors.length<400)errors+=decoder.decode(b.subarray(0,400))}),

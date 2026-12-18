@@ -27,6 +27,17 @@ class ArenaTests(unittest.TestCase):
         return self.a.play('me',dict(id=g['id'],turn=len(g['history']),ended=bool(g['result']),
                                       digits=digits,kind=kind,cut=cut,confirmed=True))['game']
 
+    def test_standard_compression(self):
+        source=b"""
+import zlib,lzma,bz2,gzip,zipfile
+data=b'guess-number'
+for mod in (zlib,lzma,bz2,gzip):
+    assert mod.decompress(mod.compress(data))==data
+def decide(history):return 'S -'
+"""
+        result=grade.grade(source,'sample',Event())
+        self.assertEqual(result['cases'],1000)
+
     def test_shuffled(self):
         for _ in range(100):
             self.assertTrue(valid_target(arena.generate_secret()))

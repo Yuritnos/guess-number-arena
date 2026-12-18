@@ -11,7 +11,7 @@ if os.name == 'nt':
     sys.path.insert(0, str(ROOT / 'vendor'))
 from wasmtime import Config, Engine, Module, Store, Linker, WasiConfig
 
-WASM_SHA256 = "19165271f96e2067e5d07e315500202f5a257a5055fbdc3611239abad82f0844"
+WASM_SHA256 = "a6638e52c8f2c29f46a2bc5be45a912ea0ba5cd7de05b2d6e60d54acf50335d1"
 
 # This script is passed as a constant argument to the WebAssembly interpreter.
 # A command's authority ends at the trusted host's parse() and make_hint().

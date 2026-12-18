@@ -21,7 +21,17 @@ node preview.mjs
 - [public/engine.js](public/engine.js) 按历史合并目标，深度优先遍历决策树。每条操作编码成 5 字节，包含长度和数值，保留前导零。服务器重新枚举所有 986,410 个合法目标，校验每条操作、全部分支是否交卷和分层权重，自行计算分数。无效、过短或多余的记录都会被拒绝。
 - [public/bridge.js](public/bridge.js) 管理运行、取消和本地最近 12 次结果。请求正式网页评测时，倒计时从服务器签发评测编号开始，包含浏览器加载、运算及上传决策记录的时间。快速自测限 30 秒，全量限 600 秒。请保持页面打开。
 - 公网服务的资源上限为单文件 12 MiB、WASM 线性内存 384 MiB、每局 512 问、每次全量 240 万条决策，以及所有决策处理的目标个数之和 3,200 万。公开榜最多展示排名靠前的 500 个玩家程序和 8 位 AI。按程序名保留最高分。
-- 玩家程序在各自设备上运行，服务器能验证给定决策树的成绩，无法证明源码、生成时间或运行设备相同。比赛复评应使用独立的[正式裁判](../contest/guess-judge/)及统一环境。部分原赛程序使用浏览器 WASI 缺少的原生扩展，建议在原裁判下复现。
+- 玩家程序在各自设备上运行，服务器能验证给定决策树的成绩，无法证明源码、生成时间或运行设备相同。比赛复评应使用独立的[正式裁判](../contest/guess-judge/)及统一环境。正式赛的硬件和计时条件与网页不同，运行较慢的搜索策略仍可能超时。
+
+## 可用的 Python 模块
+
+网页与新版 Windows 便携包使用同一份 CPython 3.13.17 WASI 解释器。程序可以直接导入以下模块。
+
+- 压缩与归档支持 `zlib`、`lzma`（XZ 和 .lzma）、`bz2`、`gzip` 与 `zipfile`。涉及文件的操作可使用 `io.BytesIO` 在内存中完成。
+- 常用数据格式支持 `base64`、`binascii`、`struct`、`array`、`json` 和 `pickle`。请只反序列化可信数据。
+- 算法库包括 `collections`、`itertools`、`math`、`functools`、`bisect`、`heapq`、`operator`、`statistics`、`fractions` 和 `decimal`。
+
+运行时不会挂载本机工程目录，无法联网安装第三方包。`mmap`、`sqlite3`、`multiprocessing` 等模块不可用。内存、程序大小和计时规则不变。超时与导入报错分别处理，评测记录中可查看具体原因。
 
 ## 部署
 
@@ -31,8 +41,11 @@ node preview.mjs
 
 ## 运行时和许可
 
-如需从仓库中的原始 WASI 文件重新制作运行时，先在仓库根目录执行 `python local/prepare.py`，再到本目录执行 `python runtime.py`、`node test.mjs` 与 `node build.mjs`。构建脚本对解释器进行 SHA-256 校验，移除调试段，设置内存上限并将标准库打包。
+如需使用仓库中的便携包重新制作运行时，先在仓库根目录执行 `python local/prepare.py`，再到本目录执行 `python runtime.py`、`node test.mjs` 与 `node build.mjs`。构建脚本对解释器进行 SHA-256 校验，移除调试段，设置内存上限并将标准库打包。
 
-- [CPython 3.13.17 WASI](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.13.17) 的发行许可见 [LICENSE.txt](public/runtime/LICENSE.txt)。
+从源码重编时，运行 [Browser Python 工作流](../.github/workflows/wasi.yml)，下载 `browser-python` 构建产物并解压。解释器由 [build-wasi.sh](tools/build-wasi.sh) 静态链接压缩库。完成上述 `local/prepare.py` 步骤后，用 `python runtime.py ../local <解压目录>` 生成资源。检查解释器指纹，同步便携版的解释器、许可和校验值后再发布。`node test.mjs` 检查实际 WASM 中的压缩、解压、损坏数据、ZIP 三种压缩方法和全部目标的复算。
+
+- [CPython 3.13.17](https://github.com/python/cpython/tree/v3.13.17) 使用 WASI SDK 26 构建。[Python 标准库来源](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.13.17)及 [Python 许可](public/runtime/LICENSE.txt)。
+- [zlib 1.4](public/runtime/LICENSE-zlib.txt)、[bzip2 1.0.8](public/runtime/LICENSE-bzip2.txt) 和 [XZ 5.8.5 的 liblzma](public/runtime/LICENSE-xz.txt) 随包附带许可。liblzma 使用 [0BSD](public/runtime/LICENSE-0BSD.txt)。
 - [@bjorn3/browser_wasi_shim 0.4.2](https://github.com/bjorn3/browser_wasi_shim) 随附 [MIT](public/wasi/LICENSE-MIT) 和 [Apache 2.0](public/wasi/LICENSE-APACHE) 许可。
 - [插画、角色署名与其他软件许可](../local/CREDITS.md)。

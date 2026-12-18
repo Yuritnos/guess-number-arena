@@ -19,4 +19,38 @@ for(const [source,score] of [[sample,3326410],['def decide(h):return "S -"',3628
 }
 assert.equal((await evaluate(sample,false,()=>{},files)).result.cases,1000);
 await assert.rejects(()=>evaluate('def decide(h): return "G 012 8"',false,()=>{},files));
-console.log('Game, WASI, sample, full run and trace verification passed.');
+// Test the actual packaged interpreter, not Node's native compression libraries.
+const modules = `
+import array,base64,binascii,bisect,collections,decimal,fractions,functools,hashlib
+import heapq,itertools,json,math,operator,pickle,random,statistics,struct,typing
+import bz2,gzip,io,lzma,zipfile,zlib
+data = pickle.dumps({"first":"Y 023456789", "path":list(range(4096))}, protocol=5)
+for mod in (zlib, gzip, bz2, lzma):
+    assert mod.decompress(mod.compress(data)) == data
+assert zlib.decompress(base64.b64decode("eJzLSM3JyQcABiwCFQ==")) == b"hello"
+assert zlib.crc32(b'123456789') == 0xcbf43926
+dr = zlib.decompressobj(wbits=-15)
+co = zlib.compressobj(wbits=-15)
+assert dr.decompress(co.compress(data)+co.flush())+dr.flush() == data
+assert dr.eof
+for fmt in (lzma.FORMAT_ALONE,lzma.FORMAT_XZ):
+    compressed = lzma.compress(data,format=fmt)
+    assert lzma.LZMADecompressor(format=fmt).decompress(compressed) == data
+f = io.BytesIO()
+with zipfile.ZipFile(f,'w') as z:
+    for method in (zipfile.ZIP_DEFLATED,zipfile.ZIP_BZIP2,zipfile.ZIP_LZMA):
+        z.writestr(str(method),data,compress_type=method)
+with zipfile.ZipFile(f) as z:
+    assert len(z.namelist())==3 and all(z.read(k)==data for k in z.namelist())
+try:
+    zlib.decompress(b'corrupted')
+except zlib.error:
+    pass
+else:
+    raise ValueError('corrupt zlib data accepted')
+def decide(history):
+    return 'S -'
+`;
+const compressed=await evaluate(modules,true,()=>{},files);
+assert.equal(verify(compressed.record).weighted_points,362880);
+console.log('Game, WASI, sample, full trace, native compression and ZIP passed.');
