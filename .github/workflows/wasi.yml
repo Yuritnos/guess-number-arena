@@ -1,0 +1,42 @@
+name: Browser Python
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/wasi-compression]
+    paths: ['.github/workflows/wasi.yml', 'online/tools/build-wasi.sh']
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            online/tools
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: python/cpython
+          ref: 64e080d38154391ff2d2caa1161c298bb7cd8f30 # v3.13.17
+          path: cpython
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - uses: bytecodealliance/setup-wasi-sdk-action@77d09f3df1e8da344d8403cf8631af8977938b4c
+        id: sdk
+        with:
+          version: '24'
+          add-to-path: 'false'
+      - name: Link CPython with zlib, bzip2 and XZ
+        env:
+          WASI_SDK_PATH: ${{ steps.sdk.outputs.wasi-sdk-path }}
+        run: bash online/tools/build-wasi.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: browser-python
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
