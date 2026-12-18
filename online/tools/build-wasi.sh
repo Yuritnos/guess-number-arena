@@ -45,9 +45,9 @@ fetch https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.ta
     --enable-static --disable-shared --disable-threads --disable-nls \
     --disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo \
     --disable-lzma-links --disable-doc --disable-scripts --disable-assembler \
-    --disable-ifunc --disable-sandbox --disable-dependency-tracking
-  make -j4 liblzma.la
-  cp .libs/liblzma.a "$prefix/lib/"
+    --disable-sandbox --disable-dependency-tracking
+  make -C src/liblzma -j4 liblzma.la
+  cp src/liblzma/.libs/liblzma.a "$prefix/lib/"
   cp -R src/liblzma/api/lzma src/liblzma/api/lzma.h "$prefix/include/"
   cp COPYING "$root/out/LICENSE-xz.txt"
   cp COPYING.0BSD "$root/out/LICENSE-0BSD.txt"
